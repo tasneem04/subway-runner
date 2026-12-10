@@ -9,6 +9,10 @@ Changes made: kept the MECH outfit only, recoloured (black hair and outfit, purp
 accents), added a ponytail with ribbons and a ponytail bone, rescaled and re-oriented
 for the game. File: assets/runner_sketchfab.glb
 
+## Sound effects
+"RPG Audio" by **Kenney** (www.kenney.nl), CC0 (public domain). Files in audio/,
+licence in audio/KENNEY_LICENSE.txt.
+
 ## Everything else
-Code, level geometry, sky shader, synthesised sound effects and the fallback runner
+Code, level geometry, sky shader and the fallback runner
 (assets/runner.glb, built by tools/build_runner.py) were made for this project.
