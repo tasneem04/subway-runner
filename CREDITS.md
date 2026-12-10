@@ -16,3 +16,9 @@ licence in audio/KENNEY_LICENSE.txt.
 ## Everything else
 Code, level geometry, sky shader and the fallback runner
 (assets/runner.glb, built by tools/build_runner.py) were made for this project.
+
+## Motion capture
+- "Universal Animation Library" 1 + 2 by **Quaternius** (quaternius.com), CC0: sprint, slide,
+  jump, landing, climb-up, idle. Copies in subway_runner/mixamo/UAL*_Standard.glb.
+- Mixamo (Adobe) "Sprinting Forward Roll", downloaded by the owner. Used under Mixamo's terms.
+All retargeted onto the runner by tools/make_mixamo_runner_clips.gd -> assets/anim/mixamo_runner.res.
