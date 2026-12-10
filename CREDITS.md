@@ -22,3 +22,4 @@ Code, level geometry, sky shader and the fallback runner
   jump, landing, climb-up, idle. Copies in subway_runner/mixamo/UAL*_Standard.glb.
 - Mixamo (Adobe) "Sprinting Forward Roll", downloaded by the owner. Used under Mixamo's terms.
 All retargeted onto the runner by tools/make_mixamo_runner_clips.gd -> assets/anim/mixamo_runner.res.
+- Mixamo (Adobe) Fast Run, Jump, Front Twist Flip, Running Slide, Diagonal Wall Run, downloaded by the owner (12-10).
