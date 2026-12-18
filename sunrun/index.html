@@ -1,0 +1,134 @@
+﻿<!doctype html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Sun Run • Rooftop Parkour</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#102644;color:#fff8df;font:600 16px/1.3 Arial,sans-serif;touch-action:none;overflow:hidden}
+canvas,section,.cover{position:fixed;inset:0;width:100%;height:100%;outline:0}
+[hidden]{display:none!important}
+section{background:linear-gradient(90deg,#0a203bee,#0c263eb8 22%,transparent 63%);display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:6vw;gap:clamp(12px,3vh,32px)}
+.cover{background:#5da8bd url('start.png') center/cover;pointer-events:none}
+#credit{position:absolute;right:16px;bottom:12px;font-size:12px;color:white;text-shadow:0 1px 4px #12294e}
+#bar{display:block;position:absolute;bottom:0;left:0;height:5px;background:#ffca39;transition:width .25s}
+h1{font:italic 1000 min(12vw,20vh)/.77 'Arial Black',Arial,sans-serif;letter-spacing:-.093em;margin:0 0 .08em -.04em;transform:rotate(-5deg);filter:drop-shadow(0 5px 0 #133159);text-transform:uppercase}
+h1 em{display:block;color:#ffc738}
+small,#tip{font-weight:900;letter-spacing:.19em;text-transform:uppercase;font-size:clamp(11px,1vw,16px)}
+small{display:flex;align-items:center;gap:10px}
+svg{width:26px;height:26px;fill:currentColor;vertical-align:middle;color:#ffcb37}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+#go{border-radius:8px;background:#ffca39;color:#142d47;padding:.82em 1.7em;box-shadow:0 5px 0 #c96825;transform:skew(-8deg);font-weight:900;font-size:clamp(17px,1.6vw,24px);text-transform:uppercase}
+#go:hover{background:#ffe27d}
+#go:active{translate:0 3px}
+#go:disabled{cursor:wait}
+#restart{border-bottom:1px solid #ffffff77;background:none;padding:5px 0;font-size:14px}
+.actions{display:flex;align-items:center;gap:24px}
+p{margin:0;line-height:1.65;font-size:clamp(13px,1.2vw,18px);text-shadow:0 1px 4px #152743}
+kbd{font:inherit;background:#fff2;border:1px solid #fff6;border-radius:4px;padding:2px 6px}
+header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:1em;padding:max(14px,env(safe-area-inset-top)) 3vw 26px;background:linear-gradient(#17294793,transparent);pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #142d47;font-weight:800}
+#pause{pointer-events:auto;background:#12294eba;width:44px;height:44px;border-radius:50%;font-weight:900}
+.track{flex:1;background:#10234366;height:6px;border-radius:6px;overflow:hidden}
+#fill{height:100%;width:0;background:#ffcc40}
+#tip{position:fixed;top:20%;left:50%;transform:translateX(-50%);background:#102747e6;padding:10px 18px;border-radius:6px;pointer-events:none;white-space:nowrap}
+#score{font-size:clamp(16px,1.6vw,22px);white-space:pre-line}
+@media(orientation:portrait){section{background:linear-gradient(#0b274bba,transparent 54%,#102946de 78%);padding:8vh 7vw 7vh}h1{font-size:min(18vw,12vh)}#score{margin-top:auto}header{gap:10px;font-size:14px}#tip{top:15%}}
+@media(max-height:500px){section{gap:10px;padding:4vw}h1{font-size:16vh}#go{padding:9px 22px}p{line-height:1.35}}
+</style></head>
+<body>
+<canvas id="game" aria-label="Sun Run" tabindex="0"></canvas>
+<div class="cover" id="poster"></div>
+<svg style="display:none"><symbol id="sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><path stroke="currentColor" stroke-width="3" d="M16 1v5m0 20v5M1 16h5m20 0h5M5 5l4 4m14 14 4 4M5 27l4-4M23 9l4-4"/></symbol></svg>
+<header hidden id="hud"><span><svg><use href="#sun"/></svg> <b>1 LIFE</b></span><div class="track"><div id="fill"></div></div><span id="distance"></span><button id="pause" aria-label="Pause">❚❚</button></header>
+<div id="tip" hidden></div>
+<section id="menu">
+<small><svg><use href="#sun"/></svg> Solo parkour &nbsp; / &nbsp; One life</small>
+<h1 id="title">Sun<em>Run</em></h1>
+<p id="score">Reach the striped finish by the lighthouse.&#10;Choose either side. A fall ends the attempt.</p>
+<p id="guide"></p>
+<div class="actions"><button id="go" disabled>Loading 0%</button><button id="restart" hidden>Restart</button></div>
+<a href="credits.txt" target="_blank" id="credit" rel="noopener">Credits</a><i id="bar"></i>
+</section>
+<script src="Build/SunRun.loader.js"></script>
+<script>
+const $=id=>document.getElementById(id), canvas=$('game');
+let player,stage='loading',loaded=false,ready=false,ctx,position=0,seconds=0;
+function guide(){
+ const touch=matchMedia('(pointer:coarse)').matches;
+ $('guide').innerHTML=touch?(innerWidth<innerHeight?'Auto-run test · Drag left thumb to steer<br>Swipe up to jump · Down to slide · Tap for a trick':'Left stick to move · ✕ Jump · □ Trick · △ Slide'):'<kbd>WASD</kbd> Move &nbsp; <kbd>Space</kbd> Jump &nbsp; <kbd>C</kbd> Trick<br><kbd>V</kbd> Slide &nbsp; <kbd>Esc</kbd> Pause &nbsp; Drag right side to look';
+}
+guide();addEventListener('resize',guide);
+function send(action){player.SendMessage('Game','SunControl',action)}
+function enable(){if(ready&&loaded){stage='intro';$('poster').hidden=$('bar').hidden=true;$('go').disabled=false;$('go').textContent='Run  →'}}
+function start(fresh){
+ if(!ready||!loaded)return;
+ if(!ctx && window.AudioContext) ctx=new AudioContext();
+ ctx?.resume();
+ if(fresh){position=seconds=0;$('fill').style.width='0';$('distance').textContent='290 m';$('tip').hidden=true}
+ $('menu').hidden=true;$('hud').hidden=false;
+ canvas.focus();stage='play';send(fresh?'start':'resume');
+}
+function ding(freq){
+ if(!ctx)return;
+ const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime;
+ o.frequency.value=freq;g.gain.value=.09;g.gain.exponentialRampToValueAtTime(.001,t+.38);
+ o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.4);
+}
+function show(outcome){
+ stage=outcome;
+ $('menu').hidden=false;$('hud').hidden=$('tip').hidden=true;
+ const won=outcome==='end',fallen=outcome==='fall';
+ $('title').innerHTML=won?'Made<em>it!</em>':fallen?'You<em>fell</em>':'Time<em>out</em>';
+ $('go').textContent=won?'Play again  →':fallen?'Retry  →':'Resume  →';
+ $('restart').hidden=won||fallen;
+ $('score').textContent=won?'Crossing complete · '+seconds.toFixed(1)+'s':Math.round(position)+' m of 290 m';
+ if(fallen){
+   const z=position-6;
+   $('score').textContent+='\n'+(z<48?'There’s a roof on each side of the opening.':z>101&&z<126?'Pump with the swing and jump as you rise.':z>201&&z<238?'Jump between the left roofs or vault on the right.':'Back up and build speed before jumping.');
+ }
+ if(won)try{
+   const best=Math.min(Number(localStorage.getItem('sunrun.free.best'))||Infinity,seconds);
+   localStorage.setItem('sunrun.free.best',best);
+   $('score').textContent+='\nPersonal best  '+best.toFixed(1)+'s';
+ }catch{}
+}
+function pause(){if(stage==='play'){stage='pause';send('pause');show('pause')}}
+$('go').onclick=()=>start(stage!=='pause');$('restart').onclick=()=>start(true);
+$('pause').onclick=pause;
+addEventListener('keydown',e=>{
+ if(e.repeat)return;
+ if(e.code==='KeyR'&&stage==='fall')start(true);
+ if(e.code==='KeyQ'&&stage==='play')send('look');
+ if(e.code==='Escape'){if(stage==='pause')start(false);else pause()}
+ if(e.code==='Enter'&&stage!=='play'&&document.activeElement===document.body)start(stage!=='pause');
+},true);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+window.sunReport=(m,t,x,y,s)=>{
+ if(s===0){ready=true;enable();return}
+ if(stage!=='play')return;
+ position=Math.max(0,Math.min(290,m));seconds=t;
+ $('distance').textContent=Math.ceil(290-position)+' m';
+ $('fill').style.width=position/2.9+'%';
+ const z=m-6;
+ let tip='';
+ if(z>8&&z<20)tip='Left or right';
+ if(z>88&&z<107)tip=x< -2?'Narrow bridge':x>.4?'Jump close to the edge':'Bridge left · Swing right';
+ if(z>189&&z<204)tip='Left or right';
+ if((z>48&&z<61 || z>154&&z<167 || z>247&&z<259)&&y>=-2.1)tip='Run up · Jump at the red edge';
+ if(s===4){
+   const touch=matchMedia('(pointer:coarse)').matches;
+   const right=Math.abs(y)<.35 ? x<0 : y>0;
+   const direction=right?(touch?'Right →':'D →'):(touch?'← Left':'← A');
+   tip=direction+'   ·   Pump with the swing';
+   if(y>3.65 && x>-.38 && x<.73)tip=touch?'Jump to release!':'Space to release!';
+ }
+ $('tip').textContent=tip;$('tip').hidden=!tip;
+ if(s===2){show('end');[523,659,784,1046].forEach((hz,i)=>setTimeout(()=>ding(hz),i*110))}
+ if(s===3){show('fall');ding(147)}
+};
+createUnityInstance(canvas,{dataUrl:'Build/SunRun.data.unityweb',frameworkUrl:'Build/SunRun.framework.js.unityweb',codeUrl:'Build/SunRun.wasm.unityweb',companyName:'AttackFamilyStudio',productName:'Sun Run',productVersion:'1',devicePixelRatio:Math.min(1.5,devicePixelRatio)},p=>{
+ $('bar').style.width=p*100+'%';
+ $('go').textContent=p>=.99?'Starting…':'Loading '+Math.floor(p*100)+'%';
+}).then(instance=>{player=instance;loaded=true;enable()}).catch(err=>$('score').textContent=String(err));
+</script></body></html>
+
