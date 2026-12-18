@@ -1,0 +1,18 @@
+﻿COURTYARD   /   ROOFTOP PARKOUR
+
+Silver
+The silver-haired runner uses a new mesh, outfit, face and articulated ponytail fitted to the project's humanoid animation rig.
+
+Source character and rig
+“Rigged Anime Girl [Outfits + Facial Expressions]” by murilo.kleine
+https://sketchfab.com/3d-models/7deb2ee3b4da42769c2578e5d761a73c
+Creative Commons Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+
+The source character was converted, rescaled and reoriented. The original mesh is hidden in this version. Its humanoid skeleton drives Silver and the movement clips were retargeted for Unity.
+
+Movement
+Includes retargeted motion capture from Adobe Mixamo and custom animations.
+
+Built with Unity.
+
