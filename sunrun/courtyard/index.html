@@ -12,7 +12,7 @@ section{background:linear-gradient(90deg,#0a203bee,#0c263eb8 22%,transparent 63%
 .cover{background:#5da8bd url('start.png') center/cover;pointer-events:none}
 #credit{position:absolute;right:16px;bottom:12px;font-size:12px;color:white;text-shadow:0 1px 4px #12294e}
 #bar{display:block;position:absolute;bottom:0;left:0;height:5px;background:#ffca39;transition:width .25s}
-h1{font:italic 1000 min(12vw,20vh)/.77 'Arial Black',Arial,sans-serif;letter-spacing:-.093em;margin:0 0 .08em -.04em;transform:rotate(-5deg);filter:drop-shadow(0 5px 0 #133159);text-transform:uppercase}
+h1{font:italic 1000 min(11vw,18vh)/.77 'Arial Black',Arial,sans-serif;letter-spacing:-.093em;margin:0 0 .08em -.04em;transform:rotate(-5deg);filter:drop-shadow(0 5px 0 #133159);text-transform:uppercase}
 h1 em{display:block;color:#ffc738}
 small,#tip{font-weight:900;letter-spacing:.19em;text-transform:uppercase;font-size:clamp(11px,1vw,16px)}
 small{display:flex;align-items:center;gap:10px}
@@ -28,9 +28,14 @@ p{margin:0;line-height:1.65;font-size:clamp(13px,1.2vw,18px);text-shadow:0 1px 4
 kbd{font:inherit;background:#fff2;border:1px solid #fff6;border-radius:4px;padding:2px 6px}
 header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:1em;padding:max(14px,env(safe-area-inset-top)) 3vw 26px;background:linear-gradient(#17294793,transparent);pointer-events:none;font-variant-numeric:tabular-nums;text-shadow:0 1px 4px #142d47;font-weight:800}
 #pause{pointer-events:auto;background:#12294eba;width:44px;height:44px;border-radius:50%;font-weight:900}
-#arrow{margin-left:auto;font-size:27px;color:#ffcb37;line-height:1}
-#tip{position:fixed;top:20%;left:50%;transform:translateX(-50%);background:#102747e6;padding:10px 18px;border-radius:6px;pointer-events:none;text-align:center;width:max-content;max-width:88vw}
+#pause{margin-left:auto}
+#tip{position:fixed;top:11%;left:50%;transform:translateX(-50%);background:#102747e6;padding:10px 18px;border-radius:6px;pointer-events:none;text-align:center;width:max-content;max-width:88vw}
 #score{font-size:clamp(16px,1.6vw,22px);white-space:pre-line}
+#swing{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);pointer-events:none;width:min(270px,55vw);padding:9px 16px;background:#102747ef;border-radius:15px;color:#fff8df;text-align:center;font-size:clamp(12px,1.35vw,18px);font-weight:900;box-shadow:0 4px 12px #10274730}
+#arc{display:block;width:100%;height:36px;margin-top:2px;overflow:visible}
+#bob{transition:transform 60ms linear}
+#swing.ready{color:#ffce55}
+#swing.release{background:#ffce43;color:#102747}
 @media(orientation:portrait){section{background:linear-gradient(#0b274bba,transparent 54%,#102946de 78%);padding:8vh 7vw 7vh}h1{font-size:min(18vw,12vh)}#score{margin-top:auto}header{gap:10px;font-size:14px}#tip{top:15%}}
 @media(max-height:500px){section{gap:10px;padding:4vw}h1{font-size:16vh}#go{padding:9px 22px}p{line-height:1.35}}
 </style></head>
@@ -38,23 +43,33 @@ header{position:fixed;inset:0 0 auto;display:flex;align-items:center;gap:1em;pad
 <canvas id="game" aria-label="Courtyard" tabindex="0"></canvas>
 <div class="cover" id="poster"></div>
 <svg style="display:none"><symbol id="sun" viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><path stroke="currentColor" stroke-width="3" d="M16 1v5m0 20v5M1 16h5m20 0h5M5 5l4 4m14 14 4 4M5 27l4-4M23 9l4-4"/></symbol></svg>
-<header hidden id="hud"><span><svg><use href="#sun"/></svg> <b>1 LIFE</b></span><span id="arrow">↑</span><span id="goal">Garden</span><button id="pause" aria-label="Pause">❚❚</button></header>
+<header hidden id="hud"><button id="pause" aria-label="Pause">❚❚</button></header>
 <div id="tip" hidden></div>
+<div id="swing" hidden>
+  <span id="cue"></span>
+  <svg id="arc" viewBox="0 0 200 40" aria-hidden="true" fill="none">
+    <g fill="none" stroke-linecap="round">
+      <path d="M10 6 Q100 62 190 6" stroke="currentColor" stroke-opacity=".25" stroke-width="5"/>
+      <path id="zone" stroke="#42d9ad" stroke-width="8"/>
+    </g>
+    <circle id="bob" r="7" fill="#fff" stroke="#102747" stroke-width="2"/>
+  </svg>
+</div>
 <section id="menu">
-<small><svg><use href="#sun"/></svg> Solo parkour &nbsp; / &nbsp; One life</small>
+<small><svg><use href="#sun"/></svg> Rooftop parkour &nbsp; / &nbsp; Free roam</small>
 <h1 id="title">Court<em>yard</em></h1>
-<p id="score">Reach the rooftop garden across the alley.&#10;Explore the flats or take the roofs. One fall ends the attempt.</p>
+<p id="score">Pick a roof in any direction.&#10;Use the striped edges to drop onto a balcony.</p>
 <p id="guide"></p>
 <div class="actions"><button id="go" disabled>Loading 0%</button><button id="restart" hidden>Restart</button></div>
 <a href="credits.txt" target="_blank" id="credit" rel="noopener">Credits</a><i id="bar"></i>
 </section>
-<script src="Build/Courtyard.loader.js"></script>
+<script src="Build/Courtyard.loader.js?v=roofs3"></script>
 <script>
 const $=id=>document.getElementById(id), canvas=$('game');
 let player,stage='loading',loaded=false,ready=false,ctx;
 function guide(){
  const touch=matchMedia('(pointer:coarse)').matches;
- $('guide').innerHTML=touch?(innerWidth<innerHeight?'Auto-run test · Drag left thumb to steer<br>Swipe up to jump · Down to slide · Tap for a trick':'Left stick to move · Drag right side to look<br>✕ Jump · □ Trick · △ Slide'):'<kbd>WASD</kbd> Move &nbsp; <kbd>Space</kbd> Jump &nbsp; <kbd>C</kbd> Trick<br><kbd>V</kbd> Slide &nbsp; <kbd>Esc</kbd> Pause &nbsp; Drag right side to look';
+ $('guide').innerHTML=touch?(innerWidth<innerHeight?'Turn sideways for full controls · Drag left thumb to move<br>Swipe up to jump · Down to slide · Tap for a trick':'Left stick to move · Drag right side to look<br>✕ Jump · □ Trick · △ Hang at edge or slide'):'<kbd>WASD</kbd> Move &nbsp; <kbd>Shift</kbd> Walk &nbsp; <kbd>Space</kbd> Jump &nbsp; <kbd>C</kbd> Trick<br><kbd>V</kbd> Hang or slide &nbsp; <kbd>Esc</kbd> Pause &nbsp; Drag right side to look';
 }
 guide();addEventListener('resize',guide);
 function send(action){player.SendMessage('Game','SunControl',action)}
@@ -63,7 +78,7 @@ function start(fresh){
  if(!ready||!loaded)return;
  if(!ctx && window.AudioContext) ctx=new AudioContext();
  ctx?.resume();
- if(fresh){$('tip').hidden=true;}
+ if(fresh){$('tip').hidden=$('swing').hidden=true;}
  $('menu').hidden=true;$('hud').hidden=false;
  canvas.focus();stage='play';send(fresh?'start':'resume');
 }
@@ -75,14 +90,13 @@ function ding(freq){
 }
 function show(outcome){
  stage=outcome;
- $('menu').hidden=false;$('hud').hidden=$('tip').hidden=true;
- const won=outcome==='end',fallen=outcome==='fall';
- $('title').innerHTML=won?'Made<em>it!</em>':fallen?'You<em>fell</em>':'Pau<em>sed</em>';
- $('go').textContent=won?'Play again  →':fallen?'Retry  →':'Resume  →';
- $('restart').hidden=won||fallen;
- $('score').textContent=won?'You reached the garden. Try another route.':fallen?
-   'Build speed before takeoff. Hold jump to catch a gold edge.':
-   'Hold jump to catch gold edges. Jump again to climb.\nOn the bar, swing left and right, then jump to release.';
+ $('menu').hidden=false;$('hud').hidden=$('tip').hidden=$('swing').hidden=true;
+ const fallen=outcome==='fall';
+ $('title').innerHTML=fallen?'You<em>fell</em>':'Pau<em>sed</em>';
+ $('go').textContent=fallen?'Back to the roof  →':'Resume  →';
+ $('restart').hidden=fallen;
+ $('score').textContent=fallen?'Hold jump to catch a gold edge. Jump again to climb.':
+   'Slide at an edge to hang. Slide again to drop.\nOn the swing, follow the arrows and jump on gold.';
 }
 function pause(){if(stage==='play'){stage='pause';send('pause');show('pause')}}
 $('go').onclick=()=>start(stage!=='pause');$('restart').onclick=()=>start(true);
@@ -99,42 +113,32 @@ window.sunReport=(m,t,x,y,s)=>{
  if(s===0){ready=true;enable();return}
  if(stage!=='play')return;
  let tip='';
- if(s!==4){
-   const roof=y>4.4, gallery=m>=15, north=t>6.5;
-   let gx=27,gz=15,label='Garden';
-   if(!roof && gallery){
-     const aligned=Math.abs(m-26.5)<1.35;
-     if(aligned && (t<=-4 || (t<4 && y>.05))){
-       gx=26.5;gz=5;label='Upstairs';
-     }else{
-       gx=t> -4 ? (m<26.5?22:29) : 26.5;
-       gz=-7;label='Stair foot';
-     }
-   }else if(!gallery && north){
-     gx=16;gz=roof||t>17?20:14;label='East balcony';
-   }else if(!gallery && !north){
-     gx=0;gz=10;label='North balcony';
-     if(m>3 && !roof && t< -4){gx=18;gz=-7;label='Swing bar'}
-   }
-   $('arrow').style.transform='rotate('+(Math.atan2(gx-m,gz-t)-x)+'rad)';
-   $('goal').textContent=label;
-   if(!gallery && !north && t< -3 && m<3 && !roof)tip='Balconies ahead  ·  Swing through the right window';
-   if(!gallery && !north && m< -4 && t>=-3)tip='Steer into the curved wall and hold jump';
-   else if(!gallery && (Math.abs(t-3)<2 || (north && m>7)))tip='Jump near the edge · Hold to catch';
-   if(s===5)tip='Jump to climb  ·  Slide to drop';
- }
+ const touch=matchMedia('(pointer:coarse)').matches;
+ const slide=touch?(innerHeight>innerWidth?'Swipe down':'△'):'V';
+ const jump=touch?'Jump':'Space';
+ if(s===5)tip=jump+' to climb  ·  '+slide+' to drop';
+ if(s===1 && Math.abs(m+22)<2 && y>4.7 && y<5.1 && (Math.abs(t-1.3)<.7 || Math.abs(t+15.3)<.7))
+   tip=slide+' to hang above the balcony';
+ if(s===1 && Math.abs(m-12.5)<7 && Math.abs(t+7)<2 && y<.25)
+   tip='Jump toward the bar';
+ $('swing').hidden=s!==4;
  if(s===4){
-   const touch=matchMedia('(pointer:coarse)').matches;
    const right=Math.abs(y)<.35 ? x<0 : y>0;
    const direction=right?(touch?'Right →':'D →'):(touch?'← Left':'← A');
-   tip=direction+'   ·   Pump with the swing';
-   if(y>3.65 && x>-.38 && x<.73)tip=touch?'Jump to release!':'Space to release!';
+   const horizontal=90*Math.sin(x);
+   $('bob').style.transform='translate('+(100+horizontal)+'px,'+(34-28*Math.sin(x)**2)+'px)';
+   const start=Math.sin(t),end=Math.sin(.43);
+   $('zone').setAttribute('d','M'+(100-90*start)+' '+(34-28*start*start)+
+      ' Q'+(100+45*(end-start))+' '+(34+28*start*end)+' '+(100+90*end)+' '+(34-28*end*end));
+   $('zone').style.opacity=m===0?0:1;
+   $('swing').className=m===2?'release':m===1?'ready':'';
+   $('cue').textContent=[direction+'  ·  Pump',direction+'  ·  Get ready',
+      touch?'Jump to release!':'Space to release!','Jump queued'][m];
  }
  $('tip').textContent=tip;$('tip').hidden=!tip;
- if(s===2){show('end');[523,659,784,1046].forEach((hz,i)=>setTimeout(()=>ding(hz),i*110))}
  if(s===3){show('fall');ding(147)}
 };
-createUnityInstance(canvas,{dataUrl:'Build/Courtyard.data.unityweb',frameworkUrl:'Build/Courtyard.framework.js.unityweb',codeUrl:'Build/Courtyard.wasm.unityweb',companyName:'AttackFamilyStudio',productName:'Courtyard',productVersion:'1',devicePixelRatio:Math.min(1.5,devicePixelRatio)},p=>{
+createUnityInstance(canvas,{dataUrl:'Build/Courtyard.data.unityweb?v=roofs3',frameworkUrl:'Build/Courtyard.framework.js.unityweb?v=roofs3',codeUrl:'Build/Courtyard.wasm.unityweb?v=roofs3',companyName:'AttackFamilyStudio',productName:'Courtyard',productVersion:'3',devicePixelRatio:Math.min(1.5,devicePixelRatio)},p=>{
  $('bar').style.width=p*100+'%';
  $('go').textContent=p>=.99?'Starting…':'Loading '+Math.floor(p*100)+'%';
 }).then(instance=>{player=instance;loaded=true;enable()}).catch(err=>$('score').textContent=String(err));
